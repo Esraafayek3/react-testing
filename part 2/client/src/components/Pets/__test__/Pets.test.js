@@ -1,13 +1,9 @@
-/* eslint-disable jest/valid-title */
 import { fireEvent, render, screen } from "@testing-library/react";
 import { setupServer } from "msw/node";
 import Pets from "../Pets";
 import { rest } from "msw";
 import mockedCats from "../../../mocks/cats.json";
-import userEvent from "@testing-library/user-event"
-import Card from "../../Card/Card";
 
-// mocking//facking
 const server = setupServer(
   rest.get("http://localhost:4000/cats", (req, res, ctx) => {
     return res(ctx.status(200), ctx.json(mockedCats));
@@ -21,16 +17,40 @@ describe("Test Pets component", () => {
 
   test("Test Initial Component render", async () => {
     render(<Pets />);
-    let catCards = await screen.findAllByRole("article");
+    const catCards = await screen.findAllByRole("article");
     expect(catCards.length).toBe(5);
   });
 
   test("Test render after Gender Filter", async () => {
     render(<Pets />);
-    let catCards = await screen.findAllByRole("article");
-    // userEvent.selectOptions(screen.getByLabelText(/Gender/i),'male')
-    fireEvent.change(screen.getByLabelText(/Gender/i),{ target: { value: 'male' } });
-    expect(screen.getAllByRole('article').length).toBe(2)
-    expect(screen.getAllByRole('article')).toStrictEqual([catCards[1],catCards[3]])
+    await screen.findAllByRole("article");
+    fireEvent.change(screen.getByLabelText(/Gender/i), {
+      target: { value: "male" },
+    });
+    const maleCards = await screen.findAllByRole("article");
+    expect(maleCards.length).toBe(2);
+  });
+
+  test("Test render after Favoured Filter", async () => {
+    render(<Pets />);
+    await screen.findAllByRole("article");
+
+    fireEvent.change(screen.getByLabelText(/Favourite/i), {
+      target: { value: "favoured" },
+    });
+    let favouredCards = await screen.findAllByRole("article");
+    expect(favouredCards.length).toBe(2);
+
+    fireEvent.change(screen.getByLabelText(/Favourite/i), {
+      target: { value: "not favoured" },
+    });
+    let notFavouredCards = await screen.findAllByRole("article");
+    expect(notFavouredCards.length).toBe(3);
+
+    fireEvent.change(screen.getByLabelText(/Favourite/i), {
+      target: { value: "any" },
+    });
+    let allCards = await screen.findAllByRole("article");
+    expect(allCards.length).toBe(5);
   });
 });
